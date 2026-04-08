@@ -1,0 +1,50 @@
+name: azure
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "env to deploy"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - qa
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  login:
+    name: az login
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v3
+        with:
+          client-id: "158d4fb6-9b29-490a-af98-9fc4e379b9b5"
+          subscription-id: "0fe2604a-a62d-4f0c-8f57-3f547fa2291a"
+          tenant-id: "f3a7f9ec-a9ee-4582-826d-6fdd1b261016"
+
+      - name: Verify Login
+        shell: bash
+        run: |
+          echo "az login successful"
+          az account show
+          az group list --output table
